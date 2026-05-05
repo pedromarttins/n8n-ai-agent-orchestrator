@@ -1,0 +1,27 @@
+# Original unsanitized input file — contains real client data
+Souza Nunes - Pronto.json
+
+# Environment — contains secrets
+.env
+
+# Dependencies
+node_modules/
+
+# n8n runtime data
+.n8n/
+
+# Docker volumes (local dev)
+docker-volumes/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

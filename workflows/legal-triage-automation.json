@@ -1,0 +1,1586 @@
+{
+  "name": "Legal AI Triage - Multi-Channel Orchestrator",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "86427a55-6e74-4751-94c0-7824f8b7206f",
+              "name": "user.number",
+              "value": "={{ $json.body.data.key.remoteJid }}",
+              "type": "string"
+            },
+            {
+              "id": "3cb5ad09-b865-42df-98bd-1caa8dd55ba8",
+              "name": "user.isMe",
+              "value": "={{ $json.body.data.key.fromMe }}",
+              "type": "boolean"
+            },
+            {
+              "id": "262f72be-b4de-4a7f-8f43-3b7876854a8f",
+              "name": "message.id",
+              "value": "={{ $json.body.data.key.id }}",
+              "type": "string"
+            },
+            {
+              "id": "ba86a337-6942-48ec-b78b-d32a187391d9",
+              "name": "message.content",
+              "value": "={{ $json.body.data.message.conversation }}",
+              "type": "string"
+            },
+            {
+              "id": "b229c656-1ff8-497c-9cab-9bc8f35f4f5f",
+              "name": "message.type",
+              "value": "={{ $json.body.data.messageType }}",
+              "type": "string"
+            },
+            {
+              "id": "1deab204-68a9-4ede-a996-20d2f4b1df91",
+              "name": "message.isAudio",
+              "value": "={{ $json.body.data.message.audioMessage ? true : false }}",
+              "type": "boolean"
+            },
+            {
+              "id": "85a83e22-d01e-46fa-855c-94977a442a8b",
+              "name": "message.isVideo",
+              "value": "={{ $json.body.data.message.videoMessage ? true : false }}",
+              "type": "boolean"
+            },
+            {
+              "id": "cdbdc6de-1b50-4189-8a20-a53629423a9e",
+              "name": "server.url",
+              "value": "={{ $json.body.server_url }}",
+              "type": "string"
+            },
+            {
+              "id": "ca72fc91-a3a2-4d4d-979d-f2a3bfaf6563",
+              "name": "server.apikey",
+              "value": "={{ $json.body.apikey }}",
+              "type": "string"
+            },
+            {
+              "id": "520e4004-5971-4190-968b-6635595279c7",
+              "name": "server.instanceId",
+              "value": "={{ $json.body.data.instanceId }}",
+              "type": "string"
+            },
+            {
+              "id": "d7dd54d2-46a9-4cfe-b438-f47e52f7ce06",
+              "name": "server.instanceName",
+              "value": "={{ $json.body.instance }}",
+              "type": "string"
+            },
+            {
+              "id": "6c081826-6432-4d95-8175-fc74f602c4b5",
+              "name": "message.reaction",
+              "value": "={{ $json.body.data.message.reactionMessage.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [-3472, 1088],
+      "id": "08756ce6-b758-42fc-8e51-ebd3faff9e36",
+      "name": "Normalize Incoming Data"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "={{ $env.WEBHOOK_PATH }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [-3696, 1088],
+      "id": "8cd4d653-bb6f-4806-942c-2fc71d9bc732",
+      "name": "Webhook - Trigger Received",
+      "webhookId": "7c7d3ad0-9a50-4fd7-9bd2-e8d06509e57d"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Normalize Incoming Data').item.json.message.content }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    },
+                    "id": "8ae770da-44a8-4c75-a1cc-5db2da42030f"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "text"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c03d43ed-0c6b-42b4-b912-18574801cbf9",
+                    "leftValue": "={{ $('Normalize Incoming Data').item.json.message.isAudio }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "audio"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "6f02c0d3-1504-45ec-b803-a95c50051e21",
+                    "leftValue": "={{ $('Normalize Incoming Data').item.json.message.isVideo }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "video"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "498f2033-f86b-4d84-b628-d6841ef63ef4",
+                    "leftValue": "={{ $('Normalize Incoming Data').item.json.message.type }}",
+                    "rightValue": "templateMessage",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "templateMessage"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [-2352, 816],
+      "id": "42453a07-d3fc-45a3-94b1-1af90fd3b8d9",
+      "name": "Message Type Router"
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "data.base64",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [-1008, 800],
+      "id": "debfa09d-dfb2-4337-b2d4-3b1f675ad527",
+      "name": "Convert Base64 to Audio"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "binaryPropertyName": "=data",
+        "options": {
+          "language": "pt"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [-784, 800],
+      "id": "3664b3b6-6023-4d7b-bf15-6b57bf3cb430",
+      "name": "Transcribe Audio",
+      "credentials": {
+        "openAiApi": {
+          "id": "{{ $env.OPENAI_CREDENTIAL_ID }}",
+          "name": "OpenAI Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e3908df4-7c1d-4610-87f9-10439fbb0a5c",
+              "name": "input",
+              "value": "={{ $('Transcribe Audio').item.json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [-560, 800],
+      "id": "58740bc3-ac71-4029-9c17-182a9047a1d1",
+      "name": "Set Transcribed Message"
+    },
+    {
+      "parameters": {
+        "resource": "chat-api",
+        "operation": "get-media-base64",
+        "instanceName": "={{ $('Normalize Incoming Data').item.json.server.instanceName }}",
+        "messageId": "={{ $('Normalize Incoming Data').item.json.message.id }}",
+        "convertToMp4": true
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [-1232, 800],
+      "id": "2da80500-e05f-4614-8e35-368ecbd94209",
+      "name": "Fetch Media as Base64",
+      "credentials": {
+        "evolutionApi": {
+          "id": "{{ $env.EVOLUTION_API_CREDENTIAL_ID }}",
+          "name": "Evolution API Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.input }}",
+        "options": {
+          "systemMessage": "={{ $env.AI_SYSTEM_PROMPT }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [-224, 656],
+      "id": "c87b01d4-3bc1-4bd8-94a5-8a3942e41c60",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "={{ $env.OPENAI_MODEL }}",
+          "mode": "list",
+          "cachedResultName": "={{ $env.OPENAI_MODEL }}"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [-336, 880],
+      "id": "501d8441-f21f-4a2a-9ddd-f4b7bcd943cf",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "{{ $env.OPENAI_CREDENTIAL_ID }}",
+          "name": "OpenAI Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "push",
+        "list": "={{ $('Normalize Incoming Data').item.json.user.number }}",
+        "messageData": "={{ $('Normalize Incoming Data').item.json.message.content }}",
+        "tail": true
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [-2128, 560],
+      "id": "1019cd64-223f-42d7-b34f-ab67aa8501f1",
+      "name": "Push to Redis Queue",
+      "credentials": {
+        "redis": {
+          "id": "{{ $env.REDIS_CREDENTIAL_ID }}",
+          "name": "Redis Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "mensagens",
+        "key": "={{ $('Normalize Incoming Data').item.json.user.number }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [-1232, 448],
+      "id": "6832c672-24d8-4a01-af4b-6839efcb2d20",
+      "name": "Fetch Messages from Redis",
+      "credentials": {
+        "redis": {
+          "id": "{{ $env.REDIS_CREDENTIAL_ID }}",
+          "name": "Redis Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 40
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [-1904, 560],
+      "id": "d811c65c-bc97-4be7-9a7f-093d24ac4259",
+      "name": "Wait (Message Buffer)",
+      "webhookId": "13143915-d45c-40fd-9b67-32d57d34a206"
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "key": "={{ $('Normalize Incoming Data').item.json.user.number }}"
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [-784, 368],
+      "id": "4a118c4f-dcd7-49a8-babb-95aea669437c",
+      "name": "Delete Processed Queue",
+      "credentials": {
+        "redis": {
+          "id": "{{ $env.REDIS_CREDENTIAL_ID }}",
+          "name": "Redis Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c5d4fff0-73d4-4e40-b630-e8fbd2239c71",
+              "leftValue": "={{ $json.mensagens?.last() }}",
+              "rightValue": "={{ $('Normalize Incoming Data').item.json.message.content }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [-1008, 448],
+      "id": "00868d8f-fec6-45d0-a5d4-6f45d6741a57",
+      "name": "Deduplication Check"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [-784, 592],
+      "id": "83b630f2-1b81-4ddd-96da-87932fb7e47c",
+      "name": "Skip (Duplicate Message)"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "28c2b757-d8b0-4fe3-b3d9-4364bfb119d9",
+              "name": "input",
+              "value": "={{ $json.mensagens.join(\"\\n\") }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [-560, 368],
+      "id": "0418c53c-a592-4d5b-94c0-26cb3ba3573c",
+      "name": "Join Buffered Messages"
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "={{ $('Normalize Incoming Data').item.json.server.instanceName }}",
+        "remoteJid": "={{ $('Normalize Incoming Data').item.json.user.number }}",
+        "messageText": "={{ $('AI Agent').item.json.output }}",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [704, 784],
+      "id": "162de24c-b1e7-4658-b764-843b69f3c947",
+      "name": "Send AI Response",
+      "credentials": {
+        "evolutionApi": {
+          "id": "{{ $env.EVOLUTION_API_CREDENTIAL_ID }}",
+          "name": "Evolution API Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Normalize Incoming Data').item.json.user.number }}",
+        "contextWindowLength": 50
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [-208, 880],
+      "id": "c3c15dcc-ec81-4e99-aaec-f9f0446fa339",
+      "name": "Postgres Chat Memory",
+      "credentials": {
+        "postgres": {
+          "id": "{{ $env.POSTGRES_CREDENTIAL_ID }}",
+          "name": "PostgreSQL Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "Use the Think tool to reason about complex problems before responding. It does not fetch new information or alter the database — it only appends the reasoning to the conversation log. Use it when complex reasoning or cached memory retrieval is needed. Always respond in the configured language."
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [-80, 880],
+      "id": "9576a98e-9d8a-4002-aaad-c222512a12b3",
+      "name": "Think"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [48, 880],
+      "id": "606b5bd0-7bb3-417b-bc3e-f4acf2b10017",
+      "name": "Calculator"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [-2128, 1040],
+      "id": "bd94f878-df09-4a8e-ae4a-c2e754accf66",
+      "name": "NoOp (Template Message)"
+    },
+    {
+      "parameters": {
+        "resource": "chat-api",
+        "operation": "send-presence",
+        "instanceName": "={{ $('Normalize Incoming Data').item.json.server.instanceName }}",
+        "remoteJid": "={{ $('Normalize Incoming Data').item.json.user.number }}"
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [480, 784],
+      "id": "0cbfbf3d-4a5c-4e62-a6b7-8c675581b717",
+      "name": "Send Typing Indicator",
+      "credentials": {
+        "evolutionApi": {
+          "id": "{{ $env.EVOLUTION_API_CREDENTIAL_ID }}",
+          "name": "Evolution API Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('AI Agent').item.json.output }}",
+                    "rightValue": "[ESCALATE_HUMAN]",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "id": "86ba2353-88a0-4f07-9c1d-5ae763c5fa54"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Escalate to Human"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "f17b72ba-e54e-47a4-bcbb-ecb25c636102",
+                    "leftValue": "={{ $('AI Agent').item.json.output }}",
+                    "rightValue": "[ESCALATE_HUMAN]",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notContains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Normal Flow"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [256, 656],
+      "id": "63a3fbc3-1f32-496b-aef2-a37b9d1a987b",
+      "name": "Human Escalation Router"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "sessao",
+        "key": "=session_active:{{ $('Normalize Incoming Data').item.json.user.number }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [-3024, 848],
+      "id": "c175bbe5-985f-4060-93d6-01dc63d1d083",
+      "name": "Check Active Session",
+      "alwaysOutputData": true,
+      "credentials": {
+        "redis": {
+          "id": "{{ $env.REDIS_CREDENTIAL_ID }}",
+          "name": "Redis Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "set",
+        "key": "=session_active:{{ $('Normalize Incoming Data').item.json.user.number }}",
+        "value": "active",
+        "expire": true,
+        "ttl": 86400
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [-2576, 704],
+      "id": "1a4eac4a-79c8-4fdc-8f8b-e78e7efc3fab",
+      "name": "Activate Session",
+      "credentials": {
+        "redis": {
+          "id": "{{ $env.REDIS_CREDENTIAL_ID }}",
+          "name": "Redis Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.user.isMe }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "false",
+                      "singleValue": true
+                    },
+                    "id": "9deacffd-51c6-4a82-a464-6fde3d954fe0"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "incoming"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "ded344e5-382e-4c21-8dc9-6d756409d42c",
+                    "leftValue": "={{ $json.user.isMe }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "outgoing"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [-3248, 1088],
+      "id": "130562cc-b0e0-467f-9f7c-ba5a1b4ca135",
+      "name": "Is Incoming Message?"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message.reaction }}",
+                    "rightValue": "👍",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "963196fc-e944-472a-9b2c-c9194ba41824"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Activate"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "aa0f15eb-bf5c-498c-9e0e-3a92f8dad03d",
+                    "leftValue": "={{ $json.message.reaction }}",
+                    "rightValue": "❤️",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Deactivate"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [-2576, 1248],
+      "id": "5c5f935b-dac1-4d99-a0b3-81123b71a96b",
+      "name": "Reaction Router"
+    },
+    {
+      "parameters": {
+        "operation": "set",
+        "key": "=session_active:{{ $('Normalize Incoming Data').item.json.user.number }}",
+        "value": "active",
+        "expire": true,
+        "ttl": 86400
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [-2352, 1152],
+      "id": "eff34989-2104-4039-b45e-11c21491609f",
+      "name": "Activate Session (via Reaction)",
+      "credentials": {
+        "redis": {
+          "id": "{{ $env.REDIS_CREDENTIAL_ID }}",
+          "name": "Redis Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "key": "=session_active:{{ $('Normalize Incoming Data').item.json.user.number }}"
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [-2352, 1344],
+      "id": "f1ff4d1c-ce9a-4af1-8df8-543d21ce92b9",
+      "name": "Deactivate Session (via Reaction)",
+      "credentials": {
+        "redis": {
+          "id": "{{ $env.REDIS_CREDENTIAL_ID }}",
+          "name": "Redis Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "chat-api",
+        "operation": "find-messages",
+        "instanceName": "={{ $('Normalize Incoming Data').item.json.server.instanceName }}",
+        "remoteJid": "={{ $('Normalize Incoming Data').item.json.user.number }}"
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [-2128, 1248],
+      "id": "31b0b899-ab51-425d-8daa-2c6a5c4eeb89",
+      "name": "Fetch Last Message",
+      "credentials": {
+        "evolutionApi": {
+          "id": "{{ $env.EVOLUTION_API_CREDENTIAL_ID }}",
+          "name": "Evolution API Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "key": "=session_active:{{ $('Normalize Incoming Data').item.json.user.number }}"
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [704, 400],
+      "id": "4045aa27-25fa-4051-a63a-3a567483a31d",
+      "name": "End Session (Triage Complete)",
+      "credentials": {
+        "redis": {
+          "id": "{{ $env.REDIS_CREDENTIAL_ID }}",
+          "name": "Redis Account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [928, 496],
+      "id": "03780176-2d5c-4cbc-acc0-78cc433e8ed9",
+      "name": "Triage Completed"
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "={{ $('Normalize Incoming Data').item.json.server.instanceName }}",
+        "remoteJid": "={{ $env.INTERNAL_NOTIFICATION_NUMBER }}",
+        "messageText": "={{ $('AI Agent').item.json.output }}",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [704, 592],
+      "id": "13515991-d531-449e-a6bc-ec142da9ce1d",
+      "name": "Notify Internal Team",
+      "credentials": {
+        "evolutionApi": {
+          "id": "{{ $env.EVOLUTION_API_CREDENTIAL_ID }}",
+          "name": "Evolution API Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "={{ $('Normalize Incoming Data').item.json.server.instanceName }}",
+        "remoteJid": "={{ $('Normalize Incoming Data').item.json.user.number }}",
+        "messageText": "={{ $env.CLOSING_MESSAGE }}",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [480, 400],
+      "id": "64cca9e0-a9cf-476d-a54b-3c04eabb4291",
+      "name": "Send Closing Message",
+      "credentials": {
+        "evolutionApi": {
+          "id": "{{ $env.EVOLUTION_API_CREDENTIAL_ID }}",
+          "name": "Evolution API Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "sessao",
+        "key": "=session_active:{{ $('Normalize Incoming Data').item.json.user.number }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [-1680, 560],
+      "id": "35ff8d97-e73c-4557-873e-00e57aa48e7d",
+      "name": "Check Session Post-Wait",
+      "alwaysOutputData": true,
+      "credentials": {
+        "redis": {
+          "id": "{{ $env.REDIS_CREDENTIAL_ID }}",
+          "name": "Redis Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "9ad2b0cb-e140-4fc4-8fff-0e1421744a8d",
+              "leftValue": "={{ $node[\"Check Session Post-Wait\"].json.sessao }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [-1456, 560],
+      "id": "39831798-d7a5-4c4f-8c27-93ccbb19c8c8",
+      "name": "Session Still Exists?"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Normalize Incoming Data').item.json.message.content }}",
+                    "rightValue": "={{ $env.ACTIVATION_PHRASE }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "60e03c03-51dd-4872-a57c-78ad4e94c436"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Open Session"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "a8323184-2189-4d52-a399-4951a50cf0b9",
+                    "leftValue": "={{ $node[\"Check Active Session\"].json.sessao }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Session Open"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [-2800, 848],
+      "id": "0addde52-f58a-4da9-b7fc-0315e6e49286",
+      "name": "Gatekeeper"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.CRM_AUTH_URL }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "email",
+              "value": "={{ $env.CRM_AUTH_EMAIL }}"
+            },
+            {
+              "name": "password",
+              "value": "={{ $env.CRM_AUTH_PASSWORD }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [1152, 688],
+      "id": "49808509-25f8-47bf-8b2a-5a9fda04aa23",
+      "name": "Get CRM Auth Token"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9b95b40c-2181-467b-a4a3-ebf107284e2c",
+              "name": "token",
+              "value": "={{ $json.token }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1376, 688],
+      "id": "a393fdb2-c8b6-48d6-b65f-e34903177421",
+      "name": "Extract Token"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.CRM_LEADS_API_URL }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "name",
+              "value": "={{ $('Parse Lead Data').item.json.Client }}"
+            },
+            {
+              "name": "phone",
+              "value": "={{ $('Parse Lead Data').item.json.Phone }}"
+            },
+            {
+              "name": "source",
+              "value": "WhatsApp"
+            },
+            {
+              "name": "statusDetail",
+              "value": "={{ $('Parse Lead Data').item.json.obs }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [1584, 688],
+      "id": "e99a5b45-8f7b-4c9b-a294-90867d7fb144",
+      "name": "Create Lead in CRM"
+    },
+    {
+      "parameters": {
+        "jsCode": "  const item = {};\n  const texto = $input.first().json.output || $input.first().json.data?.message?.conversation || \"\";\n\n  // Extract structured fields from AI summary using regex\n  // Matches the [ESCALATE_HUMAN] structured output format\n  const client   = texto.match(/- \\*\\*Client:\\*\\*\\s*(.*)/);\n  const phone    = texto.match(/- \\*\\*Phone:\\*\\*\\s*(.*)/);\n  const location = texto.match(/- \\*\\*Location:\\*\\*\\s*(.*)/);\n  const profile  = texto.match(/- \\*\\*Profile:\\*\\*\\s*(.*)/);\n  const area     = texto.match(/- \\*\\*Area:\\*\\*\\s*(.*)/);\n  const summary  = texto.match(/- \\*\\*Summary:\\*\\*\\s*(.*)/);\n  const urgency  = texto.match(/- \\*\\*Urgency:\\*\\*\\s*(.*)/);\n\n  item.Client   = client   ? client[1].trim()   : null;\n  item.Phone    = phone    ? phone[1].trim()    : null;\n  item.Location = location ? location[1].trim() : null;\n  item.Profile  = profile  ? profile[1].trim()  : null;\n  item.Area     = area     ? area[1].trim()     : null;\n  item.Summary  = summary  ? summary[1].trim()  : null;\n  item.Urgency  = urgency  ? urgency[1].trim()  : null;\n\n  item.obs = `Urgency: ${item.Urgency}\\nSpecialty: ${item.Area}\\nLocation: ${item.Location}\\nSummary:\\n${item.Summary}`\n\n  return [{\n    json: item\n  }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [944, 688],
+      "id": "cbc44628-f0cf-45bf-8f50-de7d858fa345",
+      "name": "Parse Lead Data"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook - Trigger Received": {
+      "main": [
+        [
+          {
+            "node": "Normalize Incoming Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Incoming Data": {
+      "main": [
+        [
+          {
+            "node": "Is Incoming Message?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert Base64 to Audio": {
+      "main": [
+        [
+          {
+            "node": "Transcribe Audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe Audio": {
+      "main": [
+        [
+          {
+            "node": "Set Transcribed Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message Type Router": {
+      "main": [
+        [
+          {
+            "node": "Push to Redis Queue",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fetch Media as Base64",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [],
+        [
+          {
+            "node": "NoOp (Template Message)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Media as Base64": {
+      "main": [
+        [
+          {
+            "node": "Convert Base64 to Audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Push to Redis Queue": {
+      "main": [
+        [
+          {
+            "node": "Wait (Message Buffer)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Messages from Redis": {
+      "main": [
+        [
+          {
+            "node": "Deduplication Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait (Message Buffer)": {
+      "main": [
+        [
+          {
+            "node": "Check Session Post-Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete Processed Queue": {
+      "main": [
+        [
+          {
+            "node": "Join Buffered Messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deduplication Check": {
+      "main": [
+        [
+          {
+            "node": "Delete Processed Queue",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip (Duplicate Message)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Join Buffered Messages": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Human Escalation Router",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Transcribed Message": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Typing Indicator": {
+      "main": [
+        [
+          {
+            "node": "Send AI Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Human Escalation Router": {
+      "main": [
+        [
+          {
+            "node": "Notify Internal Team",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Closing Message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Typing Indicator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Active Session": {
+      "main": [
+        [
+          {
+            "node": "Gatekeeper",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send AI Response": {
+      "main": [
+        []
+      ]
+    },
+    "Is Incoming Message?": {
+      "main": [
+        [
+          {
+            "node": "Check Active Session",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reaction Router",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reaction Router": {
+      "main": [
+        [
+          {
+            "node": "Activate Session (via Reaction)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Deactivate Session (via Reaction)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Activate Session (via Reaction)": {
+      "main": [
+        [
+          {
+            "node": "Fetch Last Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deactivate Session (via Reaction)": {
+      "main": [
+        [
+          {
+            "node": "NoOp (Template Message)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "End Session (Triage Complete)": {
+      "main": [
+        [
+          {
+            "node": "Triage Completed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify Internal Team": {
+      "main": [
+        [
+          {
+            "node": "Triage Completed",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Parse Lead Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Closing Message": {
+      "main": [
+        [
+          {
+            "node": "End Session (Triage Complete)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Session Post-Wait": {
+      "main": [
+        [
+          {
+            "node": "Session Still Exists?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Session Still Exists?": {
+      "main": [
+        [
+          {
+            "node": "Fetch Messages from Redis",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip (Duplicate Message)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Activate Session": {
+      "main": [
+        [
+          {
+            "node": "Message Type Router",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gatekeeper": {
+      "main": [
+        [
+          {
+            "node": "Activate Session",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Message Type Router",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get CRM Auth Token": {
+      "main": [
+        [
+          {
+            "node": "Extract Token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Token": {
+      "main": [
+        [
+          {
+            "node": "Create Lead in CRM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Lead Data": {
+      "main": [
+        [
+          {
+            "node": "Get CRM Auth Token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "00000000-0000-0000-0000-000000000000",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "id": "SANITIZED_WORKFLOW_ID",
+  "tags": [
+    {
+      "id": "TAG_ID",
+      "name": "ai-automation"
+    }
+  ]
+}
